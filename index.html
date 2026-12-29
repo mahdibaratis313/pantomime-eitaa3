@@ -127,10 +127,9 @@ details{border-bottom:1px solid var(--line);padding:12px 2px}details:last-child{
 /* =====================================================================
    پنل ویرایش سریع برنامه (مقادیر معمول را فقط از همین قسمت تغییر بده)
 
-   1) تبلیغ: ADVERTISEMENT_CONFIG
-      enabled = نمایش/عدم نمایش بنر
-      image   = آدرس تصویر بنر
-      link    = مقصدی که با لمس بنر باز می‌شود
+   1) تبلیغ وصلا: VASLA_CONFIG
+      appKey و publicKey برای دریافت بنر از شبکه وصلا
+      placementKey شناسه جایگاه بنری برنامه است
 
    2) کانال رسمی برنامه: OFFICIAL_CHANNEL_CONFIG
       title / description = عنوان و توضیح کنار نشان کانال
@@ -261,7 +260,7 @@ async function renderAdvertisements(){
  const slot=document.getElementById('advertisementSlot');if(!slot)return;
  slot.innerHTML='';slot.style.display='none';
  try{
-  const {createVaslaClient}=await import('https://esm.sh/vasla-sdk@1.0.2');
+  const {createVaslaClient}=await import('https://cdn.jsdelivr.net/npm/vasla-sdk@1.0.2/dist/esm/index.js');
   const vasla=createVaslaClient({appKey:VASLA_CONFIG.appKey,publicKey:VASLA_CONFIG.publicKey,baseUrl:VASLA_CONFIG.baseUrl});
   // فقط banner مجاز است؛ mountSlot عمداً استفاده نمی‌شود تا قالب تمام‌صفحه اجرا نشود.
   const response=await vasla.serve(VASLA_CONFIG.placementKey);
@@ -285,7 +284,7 @@ async function renderAdvertisements(){
   }
  }catch(error){slot.innerHTML='';slot.style.display='none'}
 }
-function safeVaslaUrl(value){try{const u=new URL(String(value||''),window.location.href);return u.protocol==='https:'?u.href:''}catch(error){return ''}}
+function safeVaslaUrl(value){try{const raw=String(value||'').trim();if(!raw)return '';const u=new URL(raw,window.location.href);return u.protocol==='https:'?u.href:''}catch(error){return ''}}
 function renderOfficialChannel(){
   const slot=document.getElementById('officialChannelSlot');
   if(!slot)return;
